@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "label_columns": {
+    "six_target_1M": "score_consensus_0p5_0p5",
+    "AmpC_1M_and_10M": "consensus_score",
+    "CNR1_10M": "consensus_score",
+    "UniDock_production": "0.1 + 0.8 * minmax(score_docking_oriented) on the filtered pool"
+  },
+  "inputs": {
+    "Morgan": {
+      "bits": 2048,
+      "radius": 3
+    },
+    "AtomPair": {
+      "bits": 2048
+    },
+    "packed_bytes": 512
+  },
+  "training_size_bands": [
+    {
+      "min": 0,
+      "layers": [
+        512,
+        256
+      ],
+      "dropout": 0.4,
+      "ranking_weight": 0
+    },
+    {
+      "min": 15000,
+      "layers": [
+        768,
+        512,
+        256
+      ],
+      "dropout": 0.3,
+      "ranking_weight": 0
+    },
+    {
+      "min": 40000,
+      "layers": [
+        1024,
+        512,
+        256
+      ],
+      "dropout": 0.2,
+      "ranking_weight": 0
+    },
+    {
+      "min": 80000,
+      "layers": [
+        1024,
+        512,
+        256
+      ],
+      "dropout": 0.1,
+      "ranking_weight": 0.3
+    }
+  ],
+  "retrospective": {
+    "seeds": [
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109
+    ],
+    "ensemble_size": 5,
+    "member_seed": "1000 * seed + member (0-based)",
+    "sampling": "cluster-stratified; binders eligible",
+    "thresholds": [
+      0.9,
+      0.95,
+      0.98
+    ],
+    "lower_band": "mean - sample SD",
+    "sustained": true,
+    "profile": "multiseed_betternn.py defaults",
+    "max_epochs": 80,
+    "warmup": 5,
+    "batch_size": 512,
+    "patience": 15,
+    "figure6_budget_fractions": {
+      "ADRA2B": 0.0015,
+      "CNR1": 0.15,
+      "DRD4": 0.0003,
+      "MTR1A": 0.005,
+      "SC6A4": 0.0005,
+      "SGMR2": 0.002
+    },
+    "figure9_training_counts": [
+      499,
+      998
+    ]
+  },
+  "production_replicates": {
+    "repeats": 10,
+    "acquisition": "uniform, exclude positive rows; RandomState(1000 + repeat)",
+    "model_seeds": [
+      100,
+      101,
+      102,
+      103,
+      104
+    ],
+    "optimizer": "AdamW",
+    "peak_lr": 0.0003,
+    "weight_decay": 0.00001,
+    "max_epochs": 40,
+    "warmup": 2,
+    "batch_size": 2048,
+    "validation_rows": "max(1,min(50000,floor(0.1*n)))",
+    "patience_below_10000": 6,
+    "patience_other": 3,
+    "committee": "unstandardize before averaging",
+    "shards": 24,
+    "max_parallel_tasks": 12,
+    "requested_gpus_per_task": 1,
+    "requested_cpus_per_task": 16,
+    "workers": 15,
+    "input_chunks": 400000,
+    "worker_batches": 20000,
+    "histogram_bins": 200000,
+    "histogram_range": [
+      0,
+      1
+    ],
+    "figure10_budgets": [
+      100,
+      1000,
+      10000,
+      100000,
+      1000000
+    ]
+  },
+  "probe": {
+    "nominal_pool": 1000000,
+    "budget_fraction": 0.001,
+    "pseudo_positive_top_fraction": 0.0001,
+    "operator": ">= quantile",
+    "metric": "full probe AUC",
+    "aggregate": "median",
+    "regression": "log10(n) on median pseudo-AUC",
+    "test_target": "AmpC"
+  }
+}

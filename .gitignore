@@ -1,0 +1,23 @@
+data/sample/fingerprints/
+# Local datasets
+data/adra2b_1m/
+data/boltzdock_1M/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+
+# UV (uv.lock is committed to pin exact dependency versions)
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+results/
+_fingerprints/
